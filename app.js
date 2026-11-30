@@ -289,6 +289,43 @@ $("#enquireForm").addEventListener("submit", e => {
   location.href = `mailto:chhaviaggarwal2000@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });
 
+/* ---------- loader ---------- */
+(function runLoader() {
+  const root = document.documentElement, loader = $("#loader");
+  const finish = () => { root.classList.remove("loading"); loader && loader.remove(); };
+  if (!loader || root.classList.contains("intro-seen")) return finish();
+
+  const MIN = reduceMotion ? 500 : 2200;  // shortest time the intro shows
+  const MAX = 5000;                        // never hold visitors longer than this
+  const heroImg = $(".hero-frame img");
+  let ready = false;
+  Promise.all([
+    document.fonts ? document.fonts.ready : null,
+    heroImg.complete ? null : new Promise(r => { heroImg.onload = heroImg.onerror = r; }),
+  ]).then(() => ready = true);
+  setTimeout(() => ready = true, MAX);
+
+  const count = $("#loaderCount"), bar = $("#loaderBar"), start = performance.now();
+  let shown = 0;
+  (function tick(now) {
+    const t = Math.min(1, (now - start) / MIN);
+    const eased = 1 - Math.pow(1 - t, 3);
+    shown = Math.max(shown, Math.min(ready ? 1 : 0.92, eased));
+    count.textContent = Math.round(shown * 100);
+    bar.style.width = shown * 100 + "%";
+    if (shown < 1) return requestAnimationFrame(tick);
+
+    loader.classList.add("blink");
+    setTimeout(() => {
+      loader.classList.remove("blink");
+      loader.classList.add("out");
+      root.classList.remove("loading");
+      try { sessionStorage.setItem("ca-intro", "1"); } catch (e) {}
+      setTimeout(() => loader.remove(), 1100);
+    }, 220);
+  })(start);
+})();
+
 /* ---------- small things ---------- */
 $("#year").textContent = new Date().getFullYear();
 const bar = $(".topbar");
