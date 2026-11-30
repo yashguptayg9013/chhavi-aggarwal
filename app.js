@@ -221,7 +221,7 @@ const eyes = [];
   let tries = 0;
   while (spots.length < n && tries++ < 600) {
     const x = Math.random() * 96 + 2, y = Math.random() * 94 + 3;
-    if (x > 21 && x < 81 && y > 12 && y < 88) continue;            // keep clear of the artwork
+    if (x > 21 && x < 81 && y > 12 && y < 97) continue;            // keep clear of the artwork and its caption
     if (spots.some(p => Math.hypot(p.x - x, (p.y - y) * 0.8) < 11)) continue;
     spots.push({ x, y });
   }
